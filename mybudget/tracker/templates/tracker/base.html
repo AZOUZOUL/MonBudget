@@ -12,83 +12,93 @@
     <link rel="stylesheet" href="{% static 'tracker/styles.css' %}" />
 </head>
 <body>
+    {% block navigation %}
     <header>
         <!-- Conteneur principal centré (Taille maximale fixe pour tout le site) -->
         <div class="conteneur-maquette">
         
-        <!-- Barre de navigation répétée sur toutes les pages centrales -->
-        <nav class="navigation-barre">
+            <!-- Barre de navigation répétée sur toutes les pages centrales -->
+            <nav class="navigation-barre">
 
-        <!-- NOUVEAU : En-tête de navigation mobile -->
-        <div class="navigation-entete">
+                <!-- NOUVEAU : En-tête de navigation mobile -->
+                <div class="navigation-entete">
 
-            <span class="nav-brand">
-                <img src="{% static 'tracker/images/icone.jpg' %}"
-                     alt="Logo MonBudget"
-                    class="nav-logo">
+                    <span class="nav-brand">
+                        <img src="{% static 'tracker/images/icone.jpg' %}"
+                            alt="Logo MonBudget"
+                            class="nav-logo">
 
-                <em>
-                    <span style="color: var(--depense);">Mon</span><span style="color: var(--revenu);">Budget</span>
-                </em>
-            </span>
+                        <em>
+                        <span style="color: var(--depense);">Mon</span><span style="color: var(--revenu);">Budget</span>
+                        </em>
+                    </span>
 
-            <!-- NOUVEAU : Bouton Hamburger -->
-            <button class="bouton-menu"
-                    id="boutonMenu"
-                    aria-label="Ouvrir le menu"
-                    aria-expanded="false"
-                    aria-controls="menuNavigation">
+                    <!-- NOUVEAU : Bouton Hamburger -->
+                    <button class="bouton-menu"
+                        id="boutonMenu"
+                        aria-label="Ouvrir le menu"
+                        aria-expanded="false"
+                        aria-controls="menuNavigation">
 
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </button>
 
-        </div>
-
-
-        <!-- MODIFICATION : Les liens sont regroupés dans un menu indépendant -->
-        <div class="navigation-liens" id="menuNavigation">
-
-            <a href="{% url 'accueil' %}"
-                class="nav-lien {% if request.resolver_match.url_name == 'accueil' %}actif{% endif %}">
-                Tableau de bord
-            </a>
-
-            <a href="{% url 'transactions' %}"
-                class="nav-lien {% if request.resolver_match.url_name == 'transactions' or request.resolver_match.url_name == 'transactions-list' %}actif{% endif %}">
-                Transactions
-            </a>
-
-            <a href="{% url 'categories' %}"
-                class="nav-lien {% if request.resolver_match.url_name == 'categories' %}actif{% endif %}">
-                Catégories
-            </a>
-
-            <a href="{% url 'statistiques' %}"
-                class="nav-lien {% if request.resolver_match.url_name == 'statistiques' %}actif{% endif %}">
-                Stats
-            </a>
-
-            <a href="{% url 'demander-deconnexion' %}"
-                class="lien-deconnexion">
-                Déconnexion
-            </a>
-
-            <!-- PROFIL DE L'UTILISATEUR -->
-            <div class="menu-utilisateur">
-                <span class="icone-utilisateur">👤</span>
-
-                <div class="informations-utilisateur">
-                    <small>Connecté en tant que</small>
-                    <strong>{{ user.get_full_name|default:user.username }}</strong>
                 </div>
-            </div>
 
+
+                <!-- MODIFICATION : Les liens sont regroupés dans un menu indépendant -->
+                <div class="navigation-liens" id="menuNavigation">
+
+                    <a href="{% url 'accueil' %}"
+                        class="nav-lien {% if request.resolver_match.url_name == 'accueil' %}actif{% endif %}">
+                        Tableau de bord
+                    </a>
+
+                    <a href="{% url 'transactions' %}"
+                        class="nav-lien {% if request.resolver_match.url_name == 'transactions' or request.resolver_match.url_name == 'transactions-list' %}actif{% endif %}">
+                        Transactions
+                    </a>
+
+                    <a href="{% url 'categories' %}"
+                        class="nav-lien {% if request.resolver_match.url_name == 'categories' %}actif{% endif %}">
+                        Catégories
+                    </a>
+
+                    <a href="{% url 'statistiques' %}"
+                        class="nav-lien {% if request.resolver_match.url_name == 'statistiques' %}actif{% endif %}">
+                        Stats
+                    </a>
+
+                    <a href="{% url 'demander-deconnexion' %}"
+                        class="lien-deconnexion">
+                        Déconnexion
+                    </a>
+
+                    <!-- PROFIL DE L'UTILISATEUR -->
+                    <div class="menu-utilisateur">
+                        <span class="icone-utilisateur">
+                            {% if profil_utilisateur and profil_utilisateur.photo %}
+                                <img src="{{ profil_utilisateur.photo.url }}" alt="Photo de profil" class="nav-photo-profil">  
+                            {% else %}
+                                <div class="nav-photo-profil nav-photo-defaut">
+                                    {{ user.first_name|first|upper }}
+                                </div>
+                            {% endif %}
+                        </span>
+                        <a href="{% url 'profil' %}" style="text-decoration: none;">
+                            <div class="informations-utilisateur">
+                                <small>Voir le profil</small>
+                                <strong>{{ user.get_full_name|default:user.username }}</strong>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </nav>
         </div>
-
-        </nav>
     </header>
+    {% endblock %}
     
     <div>
         <!-- Zone dynamique où le contenu spécifique de chaque page sera injecté -->
@@ -97,7 +107,7 @@
         </main>
 
     </div>
-
+    {% block footer %}
     <footer class="site-footer">
         <div class="footer-contenu">
             <div class="footer-marque">
@@ -110,6 +120,7 @@
             </div>
         </div>
     </footer>
+    {% endblock %}
 
     <!-- NOUVEAU : Chargement du JavaScript de navigation -->
     <script src="{% static 'tracker/navigation.js' %}" defer></script>

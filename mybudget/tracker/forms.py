@@ -1,5 +1,11 @@
 from django import forms
 from tracker.models import Categorie, Transaction
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth import get_user_model
+from django.utils.text import slugify
+from .models import Profil
+
+User = get_user_model()
 
 class TransactionForm(forms.ModelForm):
     class Meta:
@@ -70,4 +76,76 @@ class CategorieNoTypeForm(forms.ModelForm):
                     "class": "champ-texte",
                 }
             ),
+        }
+class InscriptionForm(UserCreationForm):
+
+    first_name = forms.CharField(
+        label="Prénom",
+        max_length=150,
+        required=True
+    )
+
+    last_name = forms.CharField(
+        label="Nom",
+        max_length=150,
+        required=True
+    )
+
+    username = forms.CharField(
+        label="Nom d'utilisateur",
+        max_length=150,
+        required=False,
+        help_text="Vous pourrez utiliser ce nom pour vous connecter."
+    )
+
+    class Meta:
+        model = User
+        fields = ("first_name", "last_name", "username")
+
+    def clean_username(self):
+
+        username = self.cleaned_data.get("username", "").strip()
+
+        # Si aucun nom d'utilisateur n'est renseigné,
+        # on le génère à partir du prénom et du nom.
+        if not username:
+            prenom = self.cleaned_data.get("first_name", "")
+            nom = self.cleaned_data.get("last_name", "")
+
+            username = slugify(
+                f"{prenom} {nom}"
+            ).replace("-", "_")
+
+        else:
+            username = slugify(username).replace("-", "_")
+
+        if not username:
+            username = "utilisateur"
+
+        # Vérifier que le nom d'utilisateur est disponible.
+        if User.objects.filter(username=username).exists():
+            raise forms.ValidationError(
+                "Ce nom d'utilisateur est déjà utilisé. Choisissez-en un autre."
+            )
+
+        return username
+    
+class ModificationUtilisateurForm(forms.ModelForm):
+    class Meta:
+        model = User
+        fields = ['first_name', 'last_name', 'email']
+
+        labels = {
+            'first_name': 'Prénom',
+            'last_name': 'Nom',
+            'email': 'Adresse e-mail',
+        }
+
+
+class ModificationProfilForm(forms.ModelForm):
+    class Meta:
+        model = Profil
+        fields = ['photo']
+        labels = {
+            'photo': 'Photo de profil',
         }

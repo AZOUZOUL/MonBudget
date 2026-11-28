@@ -1,29 +1,31 @@
 import random
+from decimal import Decimal
+
+from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
-from django.contrib import messages
-from django.shortcuts import redirect, render, get_object_or_404
-from django.utils import timezone
-from django.db.models import Sum, Count, DecimalField
+from django.db.models import Count, DecimalField, Sum
 from django.db.models.functions import Coalesce
 from django.http import JsonResponse
-from decimal import Decimal
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 
-from tracker.models import Categorie, Transaction
 from tracker.forms import (
-    TransactionForm,
     CategorieForm,
-    TransactionRevenuForm,
-    TransactionDepenseForm,
     CategorieNoTypeForm,
+    InscriptionForm,
+    TransactionDepenseForm,
+    TransactionForm,
+    TransactionRevenuForm,
+    ModificationUtilisateurForm,
+    ModificationProfilForm,
 )
-
-
+from tracker.models import Categorie, Transaction, Profil
 
 def inscription(request):
     if request.method == "POST":
-        form = UserCreationForm(request.POST)
+        form = InscriptionForm(request.POST)
         if form.is_valid():
             user = form.save()
             
@@ -31,10 +33,58 @@ def inscription(request):
             login(request, user)
             return redirect('/') # Redirige vers la page d'accueil/tableau de bord
     else:
-            form = UserCreationForm()
+            form = InscriptionForm()
     return render(request, 
                       'tracker/inscription.html',
                       {"form": form})
+
+@login_required
+def profil(request):
+
+    # Récupérer ou créer le profil de l'utilisateur
+    profil_utilisateur, created = Profil.objects.get_or_create(
+        utilisateur=request.user
+    )
+
+    if request.method == 'POST':
+
+        form_utilisateur = ModificationUtilisateurForm(
+            request.POST,
+            instance=request.user
+        )
+
+        form_profil = ModificationProfilForm(
+            request.POST,
+            request.FILES,
+            instance=profil_utilisateur
+        )
+
+        if form_utilisateur.is_valid() and form_profil.is_valid():
+
+            form_utilisateur.save()
+            form_profil.save()
+
+            return redirect('profil')
+
+    else:
+
+        form_utilisateur = ModificationUtilisateurForm(
+            instance=request.user
+        )
+
+        form_profil = ModificationProfilForm(
+            instance=profil_utilisateur
+        )
+
+    return render(
+        request,
+        'tracker/profil.html',
+        {
+            'form_utilisateur': form_utilisateur,
+            'form_profil': form_profil,
+            'profil_utilisateur': profil_utilisateur,
+        }
+    )
 
 @login_required
 def demander_deconnexion(request):

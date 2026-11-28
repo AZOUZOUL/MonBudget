@@ -1,20 +1,141 @@
 {% extends 'tracker/base.html' %}
+{% load static %}
+
+{% block navigation %}{% endblock %}
+{% block footer %}{% endblock %}
 
 {% block content %}
-<div class="carte zone-formulaire-etroit">
-    <h2 style="margin-top: 0; color: var(--texte);">Créer un compte Mon Budget</h2>
-    
-    <!-- Formulaire d'inscription -->
-    <form method="post" novalidate>
-        {% csrf_token %}
-        {{ form.as_p }}
-        
-        <input type="submit" class="btn-validation-carte" value="S'inscrire">
-    </form>
 
-    <p class="bloc-lien-annuler" style="margin-top: var(--m);">
-        <span style="color: var(--discret); font-size: 0.9em;">Déjà inscrit ?</span> 
-        <a href="{% url 'login' %}" class="lien-annuler-carte" style="margin-left: 4px;">Connectez-vous ici</a>
+<div class="auth-page">
+
+    <div class="auth-carte">
+
+        <div class="auth-logo">
+            <img src="{% static 'tracker/images/icone.jpg' %}" alt="Logo MonBudget">
+
+            <h1>
+                <span class="auth-mon">Mon</span><span class="auth-budget">Budget</span>
+            </h1>
+        </div>
+
+        <div class="auth-entete">
+            <h2>Créer votre compte</h2>
+            <p>Rejoignez MonBudget et prenez le contrôle de vos finances.</p>
+        </div>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="auth-erreurs">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="auth-champ">
+                {{ form.first_name.label_tag }}
+                {{ form.first_name }}
+                {{ form.first_name.errors }}
+            </div>
+
+            <div class="auth-champ">
+                {{ form.last_name.label_tag }}
+                {{ form.last_name }}
+                {{ form.last_name.errors }}
+            </div>
+
+            <div class="auth-champ">
+                <label for="{{ form.username.id_for_label }}">
+                    Nom d'utilisateur
+                </label>
+
+                    {{ form.username }}
+
+                {% if form.username.errors %}
+                    <div class="errorlist">
+                        {{ form.username.errors }}
+                    </div>
+                {% endif %}
+
+                <small>Ce nom vous permettra de vous connecter à votre compte.</small>
+            </div>
+
+            <div class="auth-champ">
+                {{ form.password1.label_tag }}
+                {{ form.password1 }}
+                {{ form.password1.errors }}
+                {% if form.password1.help_text %}
+                    <div class="auth-aide">
+                        {{ form.password1.help_text|safe }}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="auth-champ">
+                {{ form.password2.label_tag }}
+                {{ form.password2 }}
+                {{ form.password2.errors }}
+            </div>
+
+            <button type="submit" class="auth-bouton">
+                Créer mon compte
+            </button>
+        </form>
+
+        <div class="auth-lien">
+            <span>Vous avez déjà un compte ?</span>
+            <a href="{% url 'login' %}">Se connecter</a>
+        </div>
+
+        <div class="auth-securite">
+            🔒 Vos informations restent personnelles et sécurisées.
+        </div>
+
+    </div>
+
+    <p class="auth-copyright">
+        © {% now "Y" %} MonBudget. Tous droits réservés.
     </p>
+
 </div>
+
+{% endblock %}
+
+{% block javascript %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const prenom = document.getElementById("id_first_name");
+    const nom = document.getElementById("id_last_name");
+    const username = document.getElementById("id_username");
+
+    let modificationManuelle = false;
+
+    function genererNomUtilisateur() {
+
+        if (modificationManuelle) return;
+
+        let valeur = `${prenom.value} ${nom.value}`;
+
+        valeur = valeur
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase()
+            .trim()
+            .replace(/\s+/g, "_")
+            .replace(/[^a-z0-9_]/g, "")
+            .slice(0, 150);
+
+        username.value = valeur;
+    }
+
+    prenom.addEventListener("input", genererNomUtilisateur);
+    nom.addEventListener("input", genererNomUtilisateur);
+
+    username.addEventListener("input", function () {
+        modificationManuelle = true;
+    });
+
+});
+</script>
 {% endblock %}
