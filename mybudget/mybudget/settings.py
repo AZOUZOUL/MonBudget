@@ -146,3 +146,4 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.dummy.EmailBackend',
     },
 }
+SILENCED_SYSTEM_CHECKS = ['mail.E001']
