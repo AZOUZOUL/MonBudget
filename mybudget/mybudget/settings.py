@@ -28,8 +28,8 @@ DEBUG = True
 ALLOWED_HOSTS = [
     'localhost',
     '127.0.0.1',
-    '172.16.5.245',
     '192.168.11.100',
+    '142.93.17.9',
 ]
 
 # Force Django à rediriger vers votre page d'accueil '/' après la connexion
